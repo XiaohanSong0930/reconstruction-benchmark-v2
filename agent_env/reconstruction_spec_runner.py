@@ -7,8 +7,11 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+<<<<<<< HEAD
 
 from PIL import Image, ImageDraw
+=======
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 from typing import Any, Dict, List, Optional
 
 from openai import OpenAI
@@ -17,6 +20,10 @@ from .model_task_benchmark import _extract_json_block
 from .model_runners import GenerationConfig, build_runner
 from .planner_veo_e2e import _estimate_stage_costs, _evaluate_video_ad, _load_pricing, _save_json, _usage_to_plain_dict
 from .reconstruction_local_eval import combine_skillbench_scores, evaluate_ocr_text_fidelity, evaluate_xclip_alignment
+<<<<<<< HEAD
+=======
+from .reconstruction_metrics import compute_reconstruction_metrics
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 
 from demo_pipe1 import encode_image_base64, extract_frames
 
@@ -87,6 +94,7 @@ def _select_opening_reference_frame_heuristic(frames: List[str]) -> str:
     return frames[0]
 
 
+<<<<<<< HEAD
 def _create_placeholder_anchor_image(output_path: str, specification: Dict[str, Any]) -> None:
     brand = str(specification.get("brand_or_product") or "Ad")
     tone = str(specification.get("emotional_tone") or "")
@@ -99,6 +107,8 @@ def _create_placeholder_anchor_image(output_path: str, specification: Dict[str, 
     image.save(output_path, format="JPEG")
 
 
+=======
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 def _extract_specification(client: OpenAI, reference_video: str, frames: List[str]) -> Dict[str, Any]:
     image_contents = [{"type": "image_url", "image_url": {"url": encode_image_base64(img)}} for img in frames[:8]]
     prompt = """
@@ -128,7 +138,11 @@ Return strict JSON with the following fields:
 }
 
 Important rules:
+<<<<<<< HEAD
 - Treat the source ad video as a complete closed unit, not as setup for a longer story.
+=======
+- Treat the reference clip as a complete closed unit, not as setup for a longer story.
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 - Preserve the order of events that actually happen in the clip.
 - Do not invent missing scenes outside the clip.
 - The scene_sequence should describe the actual event order as briefly as possible.
@@ -139,7 +153,11 @@ Keep the specification concise but specific enough to regenerate a semantically 
     response = client.chat.completions.create(
         model="gpt-4o",
         messages=[
+<<<<<<< HEAD
             {"role": "system", "content": "You extract structured ad specifications from short source ad videos."},
+=======
+            {"role": "system", "content": "You extract structured ad specifications from short reference videos."},
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
             {"role": "user", "content": [{"type": "text", "text": prompt}] + image_contents},
         ],
         max_tokens=700,
@@ -152,7 +170,11 @@ Keep the specification concise but specific enough to regenerate a semantically 
         "usage": _usage_to_plain_dict(getattr(response, "usage", None)),
         "raw_response": raw,
         "parsed_specification": parsed,
+<<<<<<< HEAD
         "reference_video": os.path.abspath(reference_video) if reference_video else None,
+=======
+        "reference_video": os.path.abspath(reference_video),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         "frame_paths": frames,
     }
 
@@ -200,7 +222,11 @@ Requirements:
 - Treat the provided input image as the opening shot anchor, and begin from that opening moment.
 - The opening beat must correspond to: {spec.get("opening_hook")}.
 - The ending beat must correspond to: {spec.get("closing_payoff")}.
+<<<<<<< HEAD
 - Do not add new events that are not implied by the source ad video.
+=======
+- Do not add new events that are not implied by the reference clip.
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 - Mention the product or brand naturally.
 - Keep a visually coherent two-scene structure.
 - Do not output JSON. Output only the ad script text.
@@ -251,11 +277,19 @@ Return strict JSON:
 def _evaluate_reference_semantic_fidelity(
     client: OpenAI,
     output_video: str,
+<<<<<<< HEAD
     reference_video: Optional[str],
     specification: Dict[str, Any],
 ) -> Dict[str, Any]:
     output_frame_dir = os.path.join(os.path.dirname(output_video), "legacy_pair_eval_output_frames")
     ref_frame_dir = os.path.join(os.path.dirname(output_video), "legacy_pair_eval_source_frames")
+=======
+    reference_video: str,
+    specification: Dict[str, Any],
+) -> Dict[str, Any]:
+    output_frame_dir = os.path.join(os.path.dirname(output_video), "reference_fidelity_output_frames")
+    ref_frame_dir = os.path.join(os.path.dirname(output_video), "reference_fidelity_reference_frames")
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     output_frames = _extract_eval_frames(output_video, output_frame_dir, fps=1.0, max_frames=6)
     ref_frames = _extract_eval_frames(reference_video, ref_frame_dir, fps=1.0, max_frames=6)
     spec_text = json.dumps(specification, ensure_ascii=False, indent=2)
@@ -266,7 +300,11 @@ Extracted specification:
 {spec_text}
 
 The first group of images comes from the reconstructed video.
+<<<<<<< HEAD
 The second group comes from the source video.
+=======
+The second group comes from the reference video.
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 
 Return strict JSON:
 {{
@@ -421,6 +459,12 @@ def _run_single_video(
         "video_seconds": 8.0,
     }
 
+<<<<<<< HEAD
+=======
+    fidelity_metrics = compute_reconstruction_metrics(veo_output, video_path, samples=8)
+    metadata["reference_fidelity_metrics"] = fidelity_metrics
+
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     final_eval: Dict[str, Any]
     spec_eval: Dict[str, Any]
     recon_eval: Dict[str, Any]
@@ -476,23 +520,39 @@ def _run_single_video(
 
         combined = combine_skillbench_scores(
             semantic_score=semantic_eval.get("score"),
+<<<<<<< HEAD
+=======
+            fidelity_score=fidelity_metrics.get("composite_score"),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
             text_score=ocr_eval.get("score"),
         )
         metadata["skillbench_eval"] = combined
         final_eval = {"parsed_response": {"score": combined["score"], "pass": combined["pass"]}}
         spec_eval = {"parsed_response": {"score": semantic_eval.get("score"), "pass": semantic_eval.get("pass")}}
+<<<<<<< HEAD
         recon_eval = {"parsed_response": {"score": combined["score"], "pass": combined["pass"]}}
+=======
+        recon_eval = {"parsed_response": {"score": combined["components"]["fidelity_score"], "pass": combined["pass"]}}
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 
     metadata["cost_estimate"] = _estimate_stage_costs(metadata.get("api_usage") or {}, pricing_catalog)
     _save_json(metadata_path, metadata)
 
     result = {
         "video_id": video_id,
+<<<<<<< HEAD
+=======
+        "reference_video": os.path.abspath(video_path),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         "runner": runner,
         "eval_profile": eval_profile,
         "run_dir": run_dir,
         "specification_path": specification_path,
         "video_output": veo_output,
+<<<<<<< HEAD
+=======
+        "reference_fidelity_composite_score": fidelity_metrics.get("composite_score"),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         "metadata": metadata_path,
         "pipeline_runtime_sec": round(elapsed, 3),
     }
@@ -524,6 +584,10 @@ def _run_single_video(
 def _run_single_specification(
     *,
     specification_json: str,
+<<<<<<< HEAD
+=======
+    reference_video: str,
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     workspace: str,
     runner: str,
     qwen_model_path: Optional[str],
@@ -541,7 +605,11 @@ def _run_single_specification(
     with open(spec_path, "r", encoding="utf-8") as f:
         specification = json.load(f)
 
+<<<<<<< HEAD
     video_id = Path(spec_path).stem
+=======
+    video_id = Path(reference_video).stem if reference_video else Path(spec_path).stem
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     run_dir = os.path.join(os.path.abspath(workspace), "agent_env_runs", "reconstruction_spec_runs", f"{video_id}__{runner}")
     _ensure_dir(run_dir)
     metadata_path = os.path.join(run_dir, "run_metadata.json")
@@ -551,6 +619,10 @@ def _run_single_specification(
     metadata: Dict[str, Any] = {
         "video_id": video_id,
         "runner": runner,
+<<<<<<< HEAD
+=======
+        "reference_video": os.path.abspath(reference_video),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         "paths": {
             "run_dir": run_dir,
             "reference_frames_dir": os.path.join(run_dir, "reference_frames"),
@@ -563,7 +635,11 @@ def _run_single_specification(
     }
 
     reference_frames_dir = metadata["paths"]["reference_frames_dir"]
+<<<<<<< HEAD
     reference_frames = []
+=======
+    reference_frames = _extract_eval_frames(reference_video, reference_frames_dir, fps=1.0, max_frames=8)
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     specification_path = metadata["paths"]["specification_path"]
     _save_json(specification_path, specification)
     metadata["specification"] = {
@@ -572,12 +648,20 @@ def _run_single_specification(
         "usage": {},
         "raw_response": Path(spec_path).read_text(encoding="utf-8"),
         "parsed_specification": specification,
+<<<<<<< HEAD
         "frame_paths": reference_frames,
     }
 
     placeholder_image = os.path.join(run_dir, "placeholder_anchor.jpg")
     _create_placeholder_anchor_image(placeholder_image, specification)
     opening_frame = placeholder_image
+=======
+        "reference_video": os.path.abspath(reference_video),
+        "frame_paths": reference_frames,
+    }
+
+    opening_frame = _select_opening_reference_frame_heuristic(reference_frames)
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     metadata["selected_assets"] = {
         "joint_reference_frame": opening_frame,
         "opening_reference_frame": opening_frame,
@@ -639,8 +723,45 @@ def _run_single_specification(
         "video_seconds": 8.0,
     }
 
+<<<<<<< HEAD
     if eval_profile == "legacy_openai":
         raise ValueError("legacy_openai is not supported in direct-spec mode")
+=======
+    fidelity_metrics = compute_reconstruction_metrics(veo_output, reference_video, samples=8)
+    metadata["reference_fidelity_metrics"] = fidelity_metrics
+
+    if eval_profile == "legacy_openai":
+        stage_start = time.time()
+        final_eval = _evaluate_video_ad(veo_output, openai_api_key=openai_api_key, fps=1.0)
+        metadata["runtime_sec"]["final_ad_eval"] = round(time.time() - stage_start, 3)
+        metadata["final_ad_eval"] = final_eval
+        metadata["api_usage"]["final_ad_eval"] = {
+            "provider": "openai",
+            "model": final_eval.get("model"),
+            "usage": final_eval.get("usage") or {},
+        }
+
+        stage_start = time.time()
+        spec_eval = _evaluate_spec_alignment(client, veo_output, specification)
+        metadata["runtime_sec"]["spec_alignment_eval"] = round(time.time() - stage_start, 3)
+
+        stage_start = time.time()
+        recon_eval = _evaluate_reference_semantic_fidelity(client, veo_output, reference_video, specification)
+        metadata["runtime_sec"]["reference_semantic_reconstruction_eval"] = round(time.time() - stage_start, 3)
+
+        metadata["spec_alignment_eval"] = spec_eval
+        metadata["reference_semantic_reconstruction_eval"] = recon_eval
+        metadata["api_usage"]["spec_alignment_eval"] = {
+            "provider": "openai",
+            "model": spec_eval.get("model"),
+            "usage": spec_eval.get("usage") or {},
+        }
+        metadata["api_usage"]["reference_semantic_reconstruction_eval"] = {
+            "provider": "openai",
+            "model": recon_eval.get("model"),
+            "usage": recon_eval.get("usage") or {},
+        }
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     else:
         if not xclip_command:
             raise ValueError("xclip_command is required when eval_profile=skillbench_local")
@@ -661,23 +782,39 @@ def _run_single_specification(
 
         combined = combine_skillbench_scores(
             semantic_score=semantic_eval.get("score"),
+<<<<<<< HEAD
+=======
+            fidelity_score=fidelity_metrics.get("composite_score"),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
             text_score=ocr_eval.get("score"),
         )
         metadata["skillbench_eval"] = combined
         final_eval = {"parsed_response": {"score": combined["score"], "pass": combined["pass"]}}
         spec_eval = {"parsed_response": {"score": semantic_eval.get("score"), "pass": semantic_eval.get("pass")}}
+<<<<<<< HEAD
         recon_eval = {"parsed_response": {"score": combined["score"], "pass": combined["pass"]}}
+=======
+        recon_eval = {"parsed_response": {"score": combined["components"]["fidelity_score"], "pass": combined["pass"]}}
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 
     metadata["cost_estimate"] = _estimate_stage_costs(metadata.get("api_usage") or {}, pricing_catalog)
     _save_json(metadata_path, metadata)
 
     result = {
         "video_id": video_id,
+<<<<<<< HEAD
+=======
+        "reference_video": os.path.abspath(reference_video),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         "runner": runner,
         "eval_profile": eval_profile,
         "run_dir": run_dir,
         "specification_path": specification_path,
         "video_output": veo_output,
+<<<<<<< HEAD
+=======
+        "reference_fidelity_composite_score": fidelity_metrics.get("composite_score"),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         "metadata": metadata_path,
         "pipeline_runtime_sec": round(elapsed, 3),
     }
@@ -710,6 +847,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Professor-style reconstruction: video -> specification -> video.")
     parser.add_argument("--input-dir", default="recon_videos", help="Directory of short reference ad videos")
     parser.add_argument("--specification-json", default=None, help="Optional direct-spec mode input JSON")
+<<<<<<< HEAD
+=======
+    parser.add_argument("--reference-video", default=None, help="Reference video used for anchor selection and fidelity evaluation in direct-spec mode")
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     parser.add_argument("--runner", required=True, choices=["qwen", "gemini"])
     parser.add_argument("--workspace", default=".")
     parser.add_argument("--qwen-model-path", default=None)
@@ -735,10 +876,19 @@ def main() -> None:
     results: List[Dict[str, Any]] = []
     failures: List[Dict[str, Any]] = []
     if args.specification_json:
+<<<<<<< HEAD
+=======
+        if not args.reference_video:
+            raise SystemExit("--reference-video is required when using --specification-json")
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         try:
             results.append(
                 _run_single_specification(
                     specification_json=args.specification_json,
+<<<<<<< HEAD
+=======
+                    reference_video=os.path.abspath(args.reference_video),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
                     workspace=args.workspace,
                     runner=args.runner,
                     qwen_model_path=args.qwen_model_path,

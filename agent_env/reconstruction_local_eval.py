@@ -187,6 +187,7 @@ def evaluate_ocr_text_fidelity(
 def combine_skillbench_scores(
     *,
     semantic_score: Optional[float],
+<<<<<<< HEAD
     text_score: Optional[float],
 ) -> Dict[str, Any]:
     semantic = float(semantic_score or 0.0)
@@ -200,11 +201,34 @@ def combine_skillbench_scores(
         "weights": {"semantic": 0.85, "text": 0.15},
         "components": {
             "semantic_score": semantic,
+=======
+    fidelity_score: Optional[float],
+    text_score: Optional[float],
+) -> Dict[str, Any]:
+    semantic = float(semantic_score or 0.0)
+    fidelity = float(fidelity_score or 0.0)
+    text = float(text_score or 0.0)
+    final_score = round(0.5 * semantic + 0.4 * fidelity + 0.1 * text, 6)
+    # OCR is informative but too brittle to act as a hard gate on pass/fail.
+    passed = semantic >= 0.6 and fidelity >= 0.5 and final_score >= 0.56
+    return {
+        "score": final_score,
+        "pass": passed,
+        "weights": {"semantic": 0.5, "fidelity": 0.4, "text": 0.1},
+        "components": {
+            "semantic_score": semantic,
+            "fidelity_score": fidelity,
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
             "text_score": text,
         },
         "gates": {
             "semantic_min": 0.6,
+<<<<<<< HEAD
             "final_score_min": 0.5,
+=======
+            "fidelity_min": 0.5,
+            "final_score_min": 0.56,
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
             "text_score_hard_gate": None,
         },
     }

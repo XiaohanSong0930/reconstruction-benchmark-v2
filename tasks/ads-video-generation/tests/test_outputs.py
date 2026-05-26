@@ -13,6 +13,10 @@ EVAL_PATH = OUTPUT_DIR / "eval.json"
 REQUIRED_EVAL_FIELDS = {
     "semantic_alignment_score": float,
     "semantic_alignment_pass": bool,
+<<<<<<< HEAD
+=======
+    "reference_fidelity_composite_score": float,
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     "ocr_text_score": (int, float),
     "ocr_text_pass": bool,
     "skillbench_final_score": float,
@@ -68,6 +72,10 @@ def test_eval_scores_are_bounded() -> None:
     payload = _load_eval()
     bounded_fields = [
         "semantic_alignment_score",
+<<<<<<< HEAD
+=======
+        "reference_fidelity_composite_score",
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
         "ocr_text_score",
         "skillbench_final_score",
     ]
@@ -79,13 +87,26 @@ def test_eval_scores_are_bounded() -> None:
 def test_eval_pass_logic() -> None:
     payload = _load_eval()
     semantic = float(payload["semantic_alignment_score"])
+<<<<<<< HEAD
     final_score = float(payload["skillbench_final_score"])
     expected_pass = semantic >= 0.6 and final_score >= 0.5
+=======
+    fidelity = float(payload["reference_fidelity_composite_score"])
+    final_score = float(payload["skillbench_final_score"])
+    expected_pass = semantic >= 0.6 and fidelity >= 0.5 and final_score >= 0.56
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     assert payload["skillbench_final_pass"] is expected_pass, (
         "Final pass flag does not match deterministic rubric"
     )
 
 
+<<<<<<< HEAD
 def test_semantic_score_is_present_for_valid_solution() -> None:
     payload = _load_eval()
     assert float(payload["semantic_alignment_score"]) > 0.0, "Semantic alignment score should be non-zero"
+=======
+def test_semantic_and_fidelity_are_present_for_valid_solution() -> None:
+    payload = _load_eval()
+    assert float(payload["semantic_alignment_score"]) > 0.0, "Semantic alignment score should be non-zero"
+    assert float(payload["reference_fidelity_composite_score"]) > 0.0, "Reference fidelity score should be non-zero"
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d

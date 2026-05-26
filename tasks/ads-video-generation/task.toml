@@ -4,7 +4,11 @@ version = "1.0"
 author_name = "Xiaohan Song"
 author_email = "songxiaohan@ucla.edu"
 difficulty = "hard"
+<<<<<<< HEAD
 difficulty_explanation = "The task requires turning a structured advertisement specification into a coherent short-form video, then producing deterministic local evaluation artifacts that reflect semantic alignment and observable text evidence."
+=======
+difficulty_explanation = "The task requires turning a structured advertisement specification into a coherent short-form video, then producing deterministic local evaluation artifacts that reflect semantic alignment and reference fidelity."
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 category = "multimedia"
 tags = ["video-generation", "advertising", "reconstruction", "multimodal", "evaluation"]
 

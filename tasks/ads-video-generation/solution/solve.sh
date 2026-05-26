@@ -11,7 +11,10 @@ mkdir -p /root/output
 # Expected environment variables:
 #   GOOGLE_API_KEY
 #   OPENAI_API_KEY
+<<<<<<< HEAD
 #   GEMINI_API_KEY
+=======
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 # Optional overrides:
 #   GEMINI_MODEL_NAME
 #   XCLIP_REPO
@@ -20,15 +23,30 @@ mkdir -p /root/output
 
 : "${GOOGLE_API_KEY:?GOOGLE_API_KEY must be set}"
 : "${OPENAI_API_KEY:?OPENAI_API_KEY must be set}"
+<<<<<<< HEAD
 : "${GEMINI_API_KEY:?GEMINI_API_KEY must be set}"
+=======
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
 
 GEMINI_MODEL_NAME="${GEMINI_MODEL_NAME:-gemini-2.5-flash}"
 XCLIP_REPO="${XCLIP_REPO:-/opt/VideoX}"
 XCLIP_CHECKPOINT="${XCLIP_CHECKPOINT:-/opt/VideoX/checkpoints/zero.pth}"
 XCLIP_ARCH="${XCLIP_ARCH:-ViT-B/16}"
 
+<<<<<<< HEAD
 python -m agent_env.reconstruction_spec_runner \
   --specification-json "$INPUT_SPEC" \
+=======
+REFERENCE_VIDEO="/root/input/reference.mp4"
+if [[ ! -f "$REFERENCE_VIDEO" ]]; then
+  echo "Missing reference video at $REFERENCE_VIDEO" >&2
+  exit 1
+fi
+
+python -m agent_env.reconstruction_spec_runner \
+  --specification-json "$INPUT_SPEC" \
+  --reference-video "$REFERENCE_VIDEO" \
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
   --runner gemini \
   --workspace "$WORKDIR" \
   --gemini-model-name "$GEMINI_MODEL_NAME" \
@@ -61,6 +79,10 @@ summary = {
     'video_id': result.get('video_id'),
     'semantic_alignment_score': result.get('semantic_alignment_score'),
     'semantic_alignment_pass': result.get('semantic_alignment_pass'),
+<<<<<<< HEAD
+=======
+    'reference_fidelity_composite_score': result.get('reference_fidelity_composite_score'),
+>>>>>>> 6abe6ef38924812c48d7843e718ca72dadfdfd6d
     'ocr_text_score': result.get('ocr_text_score'),
     'ocr_text_pass': result.get('ocr_text_pass'),
     'skillbench_final_score': result.get('skillbench_final_score'),
